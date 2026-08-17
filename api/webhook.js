@@ -36,19 +36,18 @@ export default async function handler(req, res) {
 
       const codigoExtraido = match[0].toUpperCase();
 
-      // 3. Autenticação e Consulta na Planilha do Google Sheets
-      const auth = new google.auth.JWT(
-        process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-        null,
-        process.env.GOOGLE_PRIVATE_KEY.replace(/\\n/g, '\n'),
-        ['https://googleapis.com']
-      );
+            // 3. Autenticação Direta via Token OAuth2 (Livre de Restrições JSON)
+      const auth = new google.auth.OAuth2();
+      auth.setCredentials({
+        access_token: process.env.GOOGLE_OAUTH_ACCESS_TOKEN
+      });
 
       const sheets = google.sheets({ version: 'v4', auth });
       const responseSheets = await sheets.spreadsheets.values.get({
         spreadsheetId: process.env.GOOGLE_SPREADSHEET_ID,
         range: 'Página1!A:C', // Coluna A: Código, Coluna B: Nome, Coluna C: Telefone
       });
+
 
       const linhas = responseSheets.data.values;
       if (!linhas || linhas.length === 0) {
